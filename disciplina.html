@@ -2264,14 +2264,13 @@ body::before{
     <!-- Mentor card -->
     <div class="card">
       <div class="mentor">
-        <div class="mentor-avatar" id="mentor-avatar-home" onclick="openChat()" style="cursor:pointer"></div>
+        <div class="mentor-avatar" id="mentor-avatar-home"></div>
         <div class="mentor-body">
           <div class="mentor-name">PROF. SEVERUS</div>
           <div class="mentor-line" id="mentor-line">——</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
           <button class="chat-open-btn" onclick="speakMentorLine()" aria-label="朗讀">🔊</button>
-          <button class="chat-open-btn" onclick="openChat()" aria-label="與導師對話">💬</button>
         </div>
       </div>
       <div id="scolding-box"></div>
@@ -2513,16 +2512,6 @@ body::before{
       </div>
       <div class="setting-row">
         <div class="setting-label">
-          保存對話紀錄
-          <div class="setting-desc">啟用後最近 ${''+40} 則對話會存在本機（不同步雲端）</div>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="chat-persist-toggle" onchange="toggleChatPersist(this.checked)">
-          <span class="switch-slider"></span>
-        </label>
-      </div>
-      <div class="setting-row">
-        <div class="setting-label">
           魔法氣氛音
           <div class="setting-desc">循環播放低音量合成墊音（可搭配背景）</div>
         </div>
@@ -2541,7 +2530,6 @@ body::before{
           <span class="switch-slider"></span>
         </label>
       </div>
-      <button class="btn ghost" onclick="clearChatLog()" style="margin-top:8px">🧹 清空對話紀錄</button>
     </div>
 
     <div class="card">
@@ -2580,33 +2568,6 @@ body::before{
       <div class="card-title">儲存容量</div>
       <div id="quota-info"></div>
       <button class="btn ghost" onclick="archiveOld()" style="margin-top:8px">📦 歸檔 90 天前紀錄</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title">帳號</div>
-      <div class="setting-row">
-        <div class="setting-label" id="login-info">目前信箱：——<div class="setting-desc">登入資料保存於本機，跨裝置請用下方雲端同步</div></div>
-      </div>
-      <button class="btn ghost" onclick="logout()">🚪 切換 / 登出</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title">雲端同步</div>
-      <p class="small" style="line-height:1.7;margin-bottom:10px">
-        需搭配部署好的 Cloudflare Worker（見專案 <code>worker/README.md</code>）。
-        資料在本機用 AES-GCM 加密後才上傳，伺服器看不到明文。
-        <strong>密語忘了就無法還原</strong>，請妥善保管。
-      </p>
-      <div class="form-row">
-        <input class="input" id="sync-endpoint" placeholder="https://disciplina-proxy.xxx.workers.dev" style="flex:1">
-      </div>
-      <div class="form-row">
-        <input class="input" id="sync-pass" type="password" placeholder="同步密語（自訂，至少 4 字）" autocomplete="new-password" style="flex:1">
-      </div>
-      <div class="form-row">
-        <button class="btn ghost" id="cloud-save-btn" onclick="cloudSave()" style="flex:1">☁ 上傳雲端</button>
-        <button class="btn ghost" id="cloud-load-btn" onclick="cloudLoad()" style="flex:1">☁ 從雲端還原</button>
-      </div>
     </div>
 
     <div class="card">
@@ -2704,26 +2665,6 @@ body::before{
   </div>
 </div>
 
-<!-- Mentor chat -->
-<div class="chat" id="chat">
-  <div class="chat-backdrop" onclick="closeChat()"></div>
-  <div class="chat-panel">
-    <div class="chat-header">
-      <div class="chat-avatar" id="chat-avatar"></div>
-      <div style="flex:1">
-        <div class="chat-name" id="chat-name">PROF. SEVERUS</div>
-        <div class="chat-sub" id="chat-sub">自律魔典 · 導師對話</div>
-      </div>
-      <button class="chat-close" onclick="closeChat()" aria-label="關閉">✕</button>
-    </div>
-    <div class="chat-body" id="chat-body"></div>
-    <form class="chat-input" onsubmit="sendChat(event)">
-      <input id="chat-text" class="input" placeholder="請教導師一些事…（例：今天沒動力）" maxlength="200" autocomplete="off">
-      <button class="btn" type="submit" style="width:auto; padding:10px 16px; margin:0">送出</button>
-    </form>
-  </div>
-</div>
-
 <!-- iOS install banner -->
 <div class="ios-banner" id="ios-banner">
   <div class="ios-bubble">
@@ -2754,26 +2695,6 @@ body::before{
       <button class="btn ghost" onclick="closeShareCard()" style="flex:1">關閉</button>
       <button class="btn" onclick="downloadShareCard()" style="flex:1">⬇ 下載 PNG</button>
     </div>
-  </div>
-</div>
-
-<!-- Email login gate -->
-<div class="login-gate" id="login-gate">
-  <div class="login-card">
-    <div class="login-seal" aria-hidden="true">✉️</div>
-    <h2 class="login-title">修行者身份</h2>
-    <p class="login-lead">
-      請輸入你的電子信箱作為個人存檔識別。<br>
-      同一信箱可在同一裝置上延續紀錄。
-    </p>
-    <form onsubmit="submitLogin(event)">
-      <input class="input" id="login-email" type="email" inputmode="email" autocomplete="email"
-        placeholder="you@example.com" required>
-      <button class="btn" type="submit" style="margin-top:10px">🪄 開始修煉</button>
-    </form>
-    <p class="small" style="margin-top:10px;color:var(--text-mute);line-height:1.6">
-      目前僅在本裝置保存；尚未提供雲端同步。更換裝置請用「匯出備份」移轉資料。
-    </p>
   </div>
 </div>
 
@@ -2824,17 +2745,28 @@ body::before{
 ============================================================ */
 
 /* ---------- Constants ---------- */
-const STORAGE_KEY_BASE = 'disciplina_v1';
-const USER_KEY = 'disciplina_user';
-let STORAGE_KEY = STORAGE_KEY_BASE;
+const STORAGE_KEY = 'disciplina_v1';
+const LEGACY_USER_KEY = 'disciplina_user';
 
-function initStorageKey(){
-  const email = localStorage.getItem(USER_KEY);
-  STORAGE_KEY = email
-    ? `${STORAGE_KEY_BASE}:${encodeURIComponent(email)}`
-    : STORAGE_KEY_BASE;
-}
-initStorageKey();
+// One-time migration: pre-v1.14 saves were namespaced by email
+// (disciplina_v1:encodeURIComponent(email)). Move the most recent one
+// into the unified STORAGE_KEY if nothing is there yet, then drop the
+// email record. Email login no longer exists.
+(function migrateLegacyEmailKey(){
+  try {
+    if(localStorage.getItem(STORAGE_KEY)) return;
+    const email = localStorage.getItem(LEGACY_USER_KEY);
+    if(email){
+      const legacyKey = `${STORAGE_KEY}:${encodeURIComponent(email)}`;
+      const legacy = localStorage.getItem(legacyKey);
+      if(legacy){
+        localStorage.setItem(STORAGE_KEY, legacy);
+        localStorage.removeItem(legacyKey);
+      }
+      localStorage.removeItem(LEGACY_USER_KEY);
+    }
+  } catch(e) { /* storage unavailable; defaults will kick in */ }
+})();
 
 const THEMES = {};
 THEMES.hogwarts = {
@@ -5207,19 +5139,10 @@ function switchPage(name, opts){
     renderMentorPicker();
     renderQuotaInfo();
     renderChangelog();
-    const li = document.getElementById('login-info');
-    if(li){
-      const em = currentUserEmail() || '(未登入)';
-      li.firstChild.textContent = '目前信箱：' + em;
-    }
-    const se = document.getElementById('sync-endpoint');
-    if(se) se.value = getSyncEndpoint() || '';
     const mt = document.getElementById('mute-toggle');
     if(mt) mt.checked = !state.muted;
     const hc = document.getElementById('hc-toggle');
     if(hc) hc.checked = !!state.highContrast;
-    const cp = document.getElementById('chat-persist-toggle');
-    if(cp) cp.checked = !!state.chatPersist;
     const rt = document.getElementById('reminder-toggle');
     if(rt) rt.checked = !!state.reminder.enabled;
     const rm = document.getElementById('reminder-morning');
@@ -7106,28 +7029,6 @@ function toggleHighContrast(on){
   toast(on ? '已開啟高對比' : '已關閉高對比');
 }
 
-function toggleChatPersist(on){
-  state.chatPersist = !!on;
-  if(on){
-    state.chatLog = chatLog.slice(-CHAT_MAX);
-  } else {
-    state.chatLog = [];
-  }
-  saveState();
-  toast(on ? '對話將保存在本機' : '對話將僅留在當前分頁');
-}
-
-function clearChatLog(){
-  if(!confirm('清空所有對話紀錄？')) return;
-  chatLog = [];
-  state.chatLog = [];
-  saveState();
-  if(document.getElementById('chat').classList.contains('show')){
-    document.getElementById('chat-body').innerHTML = '';
-  }
-  toast('對話紀錄已清空');
-}
-
 /* ---------- Ambient pad ---------- */
 let _ambient = null;
 
@@ -7328,13 +7229,11 @@ function initShortcuts(){
       const lvl = document.getElementById('levelup-modal');
       const sh  = document.getElementById('share-modal');
       const ob  = document.getElementById('onboard');
-      const ch  = document.getElementById('chat');
       const dm  = document.getElementById('declare-modal');
       const fm  = document.getElementById('focus-modal');
       const bm  = document.getElementById('bulk-modal');
       if(bm && bm.classList.contains('show')){ closeBulkImport(); return; }
       if(fm && fm.classList.contains('show')){ closeFocus(); return; }
-      if(ch && ch.classList.contains('show')){ closeChat(); return; }
       if(dm && dm.classList.contains('show')){ closeDeclareModal(); return; }
       if(ob && ob.classList.contains('show')){ closeOnboard(); return; }
       if(lvl && lvl.classList.contains('show')){ closeLevelUp(); return; }
@@ -7487,393 +7386,7 @@ function closeFocus(){
   document.getElementById('focus-modal').classList.remove('show');
 }
 
-/* ---------- Mentor chat ---------- */
-let chatLog = [];
-const CHAT_MAX = 40;
-
-function loadChatLog(){
-  if(state.chatPersist && Array.isArray(state.chatLog)){
-    chatLog = state.chatLog.slice(-CHAT_MAX);
-  } else {
-    chatLog = [];
-  }
-}
-
-function persistChat(){
-  if(chatLog.length > CHAT_MAX) chatLog = chatLog.slice(-CHAT_MAX);
-  if(state.chatPersist){
-    state.chatLog = chatLog;
-    saveState();
-  }
-}
-
-function openChat(){
-  const el = document.getElementById('chat');
-  const av = document.getElementById('chat-avatar');
-  av.innerHTML = state.mentorImage ? `<img src="${state.mentorImage}">` : DEFAULT_MENTOR_SVG;
-  document.getElementById('chat-name').textContent = currentMentor().name;
-  document.getElementById('chat-sub').textContent = currentMentor().title;
-  el.classList.add('show');
-  loadChatLog();
-  if(chatLog.length === 0){
-    appendMsg('mentor', pickFromList(currentMentor().morning));
-    persistChat();
-  } else {
-    redrawChat();
-  }
-  setTimeout(() => document.getElementById('chat-text').focus(), 200);
-}
-
-function closeChat(){
-  document.getElementById('chat').classList.remove('show');
-}
-
-function appendMsg(role, text){
-  chatLog.push({ role, text });
-  const body = document.getElementById('chat-body');
-  const div = document.createElement('div');
-  div.className = 'msg ' + role;
-  div.textContent = text;
-  body.appendChild(div);
-  body.scrollTop = body.scrollHeight;
-}
-
-function redrawChat(){
-  const body = document.getElementById('chat-body');
-  body.innerHTML = '';
-  for(const m of chatLog){
-    const div = document.createElement('div');
-    div.className = 'msg ' + m.role;
-    div.textContent = m.text;
-    body.appendChild(div);
-  }
-  body.scrollTop = body.scrollHeight;
-}
-
-function buildChatContext(){
-  const today = todayKey();
-  const decl = state.declarations[today] || [];
-  const comp = state.completions[today] || {};
-  const done = decl.filter(id => comp[id]).length;
-  const tasksDecl = decl.map(id => state.tasks.find(t => t.id===id)).filter(Boolean)
-    .map(t => `${t.name}${comp[t.id]?'(已完成)':''}`);
-  const lead = getLeadingHouse();
-  const totalPts = HOUSE_ORDER.reduce((s,h)=>s+(state.housePoints[h]||0),0);
-  const streak = computeCurrentStreak();
-  return {
-    mentor: state.mentor,
-    mentorName: currentMentor().name,
-    today, done, total: decl.length,
-    tasks: tasksDecl,
-    leadingHouse: HOUSES[lead].name,
-    totalPts, streak,
-    housePoints: state.housePoints,
-  };
-}
-
-function ruleBasedReply(text){
-  const m = currentMentor();
-  const t = text.toLowerCase();
-  const ctx = buildChatContext();
-  // Context-first replies
-  if(/(今天|今日).*(做了|完成).*(什麼|幾)/.test(text) || /^(我|)今天完成/.test(text)){
-    return `今日你宣告 ${ctx.total} 項，已完成 ${ctx.done} 項；累積總分 ${ctx.totalPts}、連續天數 ${ctx.streak}。${ctx.total===0?'還沒宣告？先去立誓吧。':''}`;
-  }
-  if(/(不想|沒動力|累|懶|提不起)/.test(text)){
-    return ({
-      severus:'累不是藉口。把最小版本做掉：五分鐘的那一項。',
-      dumbledore:'請對自己溫柔——但也請做一件最小、最可行的事。一件就好。',
-      mcgonagall:'請不要用「累」敷衍我。五分鐘的行動，比一小時的抱怨更有效。',
-      hermione:'研究顯示最難的是開始的那 2 分鐘！先設計一個迷你版本試試。',
-    })[state.mentor];
-  }
-  if(/(做不到|失敗|撐不住|放棄)/.test(text)){
-    return ({
-      severus:'你放棄的那一刻，就是你過去半途而廢的歷史再重演一次。選擇不同的結果。',
-      dumbledore:'失敗不是終點。今晚的你，仍然可以重新開始。',
-      mcgonagall:'請寫下你為何做不到——具體寫。寫下了，才有機會改善。',
-      hermione:'退一步，把目標縮小到你確定做得到的尺寸，然後逐漸加量！',
-    })[state.mentor];
-  }
-  if(/(拖延|拖)/.test(text)){
-    return '拖延通常源於目標太大或不夠具體。把今天的第一項切成 5 分鐘可完成的版本。';
-  }
-  if(/(焦慮|壓力|害怕|緊張)/.test(text)){
-    return ({
-      severus:'焦慮是對未來幻想的稅金。把它換成對今日的執行力。',
-      dumbledore:'焦慮通常是未來在敲你的門。呼吸三次，然後只處理今天。',
-      mcgonagall:'別讓情緒替你決定行動。先做一件具體的事，情緒自然會讓開。',
-      hermione:'深呼吸 4-7-8 法試試！然後做那個最小版本的任務。',
-    })[state.mentor];
-  }
-  if(/(你好|hi|哈囉|嗨)/i.test(text)){
-    return `${m.name} 在此。${pickFromList(m.morning)}`;
-  }
-  if(/(再見|掰掰|晚安|bye)/i.test(text)){
-    return pickFromList(m.evening);
-  }
-  // Fallback — pick any line from current mentor
-  const pool = [...m.morning, ...m.evening];
-  return pickFromList(pool);
-}
-
-async function sendChat(e){
-  e.preventDefault();
-  const inp = document.getElementById('chat-text');
-  const text = inp.value.trim();
-  if(!text) return;
-  inp.value = '';
-  appendMsg('you', text);
-
-  // typing indicator
-  const body = document.getElementById('chat-body');
-  const typing = document.createElement('div');
-  typing.className = 'msg mentor typing';
-  typing.textContent = currentMentor().name.split(' ')[0] + ' 正在回覆……';
-  body.appendChild(typing);
-  body.scrollTop = body.scrollHeight;
-
-  let reply = null;
-  const endpoint = getAiEndpoint();
-  if(endpoint){
-    try {
-      const ctx = buildChatContext();
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({
-          message: text,
-          mentor: state.mentor,
-          context: ctx,
-          history: chatLog.slice(-10),
-        }),
-      });
-      if(res.ok){
-        const data = await res.json();
-        reply = data.reply || data.text || data.content || null;
-      }
-    } catch(err){ console.warn('AI endpoint failed, fallback to local', err); }
-  }
-  if(!reply) reply = ruleBasedReply(text);
-  typing.remove();
-  appendMsg('mentor', reply);
-  persistChat();
-}
-
-function getAiEndpoint(){
-  // Priority: explicit window var > localStorage > URL ?ai= (saved to storage)
-  if(window.DISCIPLINA_AI_ENDPOINT) return window.DISCIPLINA_AI_ENDPOINT;
-  try {
-    const url = new URL(location.href);
-    const q = url.searchParams.get('ai');
-    if(q){
-      localStorage.setItem('disciplina_ai_endpoint', q);
-      url.searchParams.delete('ai');
-      history.replaceState(null, '', url.toString());
-      return q;
-    }
-  } catch(e){}
-  return localStorage.getItem('disciplina_ai_endpoint') || null;
-}
-
 /* ---------- Boot ---------- */
-/* ---------- Cloud sync (Cloudflare Worker + KV) ---------- */
-const SYNC_ENDPOINT_KEY = 'disciplina_sync_endpoint';
-
-function getSyncEndpoint(){
-  // Reuse AI endpoint if present (they live on the same Worker)
-  return localStorage.getItem(SYNC_ENDPOINT_KEY)
-    || localStorage.getItem('disciplina_ai_endpoint')
-    || window.DISCIPLINA_AI_ENDPOINT
-    || '';
-}
-
-function setSyncEndpoint(url){
-  const clean = (url || '').trim().replace(/\/$/, '');
-  if(clean) localStorage.setItem(SYNC_ENDPOINT_KEY, clean);
-  else localStorage.removeItem(SYNC_ENDPOINT_KEY);
-}
-
-async function deriveSyncKey(email, pass){
-  const enc = new TextEncoder();
-  const material = await crypto.subtle.importKey(
-    'raw', enc.encode(pass), { name: 'PBKDF2' }, false, ['deriveKey']
-  );
-  return await crypto.subtle.deriveKey(
-    {
-      name: 'PBKDF2',
-      salt: enc.encode('disciplina:' + email.toLowerCase()),
-      iterations: 100000,
-      hash: 'SHA-256',
-    },
-    material,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt']
-  );
-}
-
-async function encryptBlob(plaintext, email, pass){
-  const key = await deriveSyncKey(email, pass);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv },
-    key,
-    new TextEncoder().encode(plaintext)
-  );
-  const combined = new Uint8Array(iv.length + ct.byteLength);
-  combined.set(iv);
-  combined.set(new Uint8Array(ct), iv.length);
-  let s = '';
-  for(const b of combined) s += String.fromCharCode(b);
-  return btoa(s);
-}
-
-async function decryptBlob(b64, email, pass){
-  const bin = atob(b64);
-  const combined = new Uint8Array(bin.length);
-  for(let i=0; i<bin.length; i++) combined[i] = bin.charCodeAt(i);
-  const iv = combined.slice(0, 12);
-  const ct = combined.slice(12);
-  const key = await deriveSyncKey(email, pass);
-  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
-  return new TextDecoder().decode(pt);
-}
-
-async function cloudSave(){
-  const email = currentUserEmail();
-  const endpointIn = document.getElementById('sync-endpoint');
-  const passIn = document.getElementById('sync-pass');
-  if(endpointIn) setSyncEndpoint(endpointIn.value);
-  const pass = (passIn?.value || '').trim();
-  const endpoint = getSyncEndpoint();
-  if(!email){ toast('請先登入信箱'); return; }
-  if(!endpoint){ toast('請先填寫同步端點'); return; }
-  if(pass.length < 4){ toast('同步密語至少 4 個字元'); return; }
-
-  const btn = document.getElementById('cloud-save-btn');
-  if(btn){ btn.disabled = true; btn.textContent = '☁ 上傳中…'; }
-  try {
-    const plain = JSON.stringify(state);
-    const blob = await encryptBlob(plain, email, pass);
-    const res = await fetch(endpoint + '/sync/save', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ email, blob }),
-    });
-    if(!res.ok){
-      const e = await safeJson(res);
-      toast('上傳失敗：' + (e?.error || res.status));
-    } else {
-      const { updatedAt } = await safeJson(res) || {};
-      toast('✓ 已上傳雲端' + (updatedAt ? ' · ' + updatedAt.slice(0,16).replace('T',' ') : ''));
-    }
-  } catch(err){
-    console.error(err);
-    toast('加密或傳送失敗');
-  } finally {
-    if(btn){ btn.disabled = false; btn.textContent = '☁ 上傳雲端'; }
-  }
-}
-
-async function cloudLoad(){
-  const email = currentUserEmail();
-  const endpointIn = document.getElementById('sync-endpoint');
-  const passIn = document.getElementById('sync-pass');
-  if(endpointIn) setSyncEndpoint(endpointIn.value);
-  const pass = (passIn?.value || '').trim();
-  const endpoint = getSyncEndpoint();
-  if(!email){ toast('請先登入信箱'); return; }
-  if(!endpoint){ toast('請先填寫同步端點'); return; }
-  if(pass.length < 4){ toast('請輸入同步密語'); return; }
-
-  if(!confirm('從雲端還原會覆蓋此裝置目前的資料。繼續？')) return;
-
-  const btn = document.getElementById('cloud-load-btn');
-  if(btn){ btn.disabled = true; btn.textContent = '☁ 下載中…'; }
-  try {
-    const res = await fetch(endpoint + '/sync/load?email=' + encodeURIComponent(email));
-    if(res.status === 404){ toast('雲端尚無此信箱的紀錄'); return; }
-    if(!res.ok){ toast('下載失敗：' + res.status); return; }
-    const { blob } = await res.json();
-    let plain;
-    try {
-      plain = await decryptBlob(blob, email, pass);
-    } catch {
-      toast('解密失敗：密語不正確或資料毀損');
-      return;
-    }
-    let parsed;
-    try { parsed = JSON.parse(plain); }
-    catch { toast('雲端資料格式錯誤'); return; }
-    state = { ...defaultState(), ...parsed };
-    saveState();
-    pendingDeclarations = new Set();
-    applyTheme(state.theme === 'hogwarts' ? 'oriental' : (state.theme || DEFAULT_THEME_ID), { silent: true });
-    updateTheme();
-    switchPage('home');
-    toast('✓ 已從雲端還原');
-  } catch(err){
-    console.error(err);
-    toast('下載失敗');
-  } finally {
-    if(btn){ btn.disabled = false; btn.textContent = '☁ 從雲端還原'; }
-  }
-}
-
-async function safeJson(res){
-  try { return await res.json(); } catch { return null; }
-}
-
-/* ---------- Email login (local profiles) ---------- */
-function currentUserEmail(){
-  return localStorage.getItem(USER_KEY);
-}
-
-function showLoginGate(){
-  document.getElementById('login-gate').classList.add('show');
-  setTimeout(() => {
-    const inp = document.getElementById('login-email');
-    if(inp) inp.focus();
-  }, 150);
-}
-
-function hideLoginGate(){
-  document.getElementById('login-gate').classList.remove('show');
-}
-
-function submitLogin(e){
-  if(e) e.preventDefault();
-  const inp = document.getElementById('login-email');
-  const email = (inp.value || '').trim().toLowerCase();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-    toast('請輸入有效的電子信箱');
-    return;
-  }
-  const wasUser = currentUserEmail();
-  localStorage.setItem(USER_KEY, email);
-  initStorageKey();
-  // Migrate anonymous data on first login if no namespaced data exists
-  if(!localStorage.getItem(STORAGE_KEY)){
-    const anon = localStorage.getItem(STORAGE_KEY_BASE);
-    if(anon) localStorage.setItem(STORAGE_KEY, anon);
-  }
-  state = loadState();
-  pendingDeclarations = new Set();
-  applyTheme(state.theme === 'hogwarts' ? 'oriental' : (state.theme || DEFAULT_THEME_ID), { silent: true });
-  updateTheme();
-  hideLoginGate();
-  renderHome();
-  toast(wasUser ? `已切換為：${email}` : `歡迎，${email}`);
-}
-
-function logout(){
-  if(!confirm('登出後需重新輸入信箱才能看到紀錄（資料不會被刪除）。確定？')) return;
-  localStorage.removeItem(USER_KEY);
-  initStorageKey();
-  location.reload();
-}
-
 function maybeShowOnboard(){
   if(!state.onboarded){
     document.getElementById('onboard').classList.add('show');
@@ -8080,12 +7593,8 @@ function boot(){
   setInterval(reminderTick, 30 * 1000);
   reminderTick();
 
-  if(!currentUserEmail()){
-    showLoginGate();
-  } else {
-    maybeShowOnboard();
-    maybeShowIosInstall();
-  }
+  maybeShowOnboard();
+  maybeShowIosInstall();
   initShortcuts();
 
   // Auto-switch day tab every 5 minutes in case user keeps the page open

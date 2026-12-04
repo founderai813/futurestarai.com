@@ -67,7 +67,7 @@
         font-family="WenQuanYi Zen Hei, sans-serif"
         font-weight="400" font-size="26"
         text-anchor="middle"
-        fill="#6c638a">每日立誓 · 晚間回報 · AI 導師指引</text>
+        fill="#6c638a">每日立誓 · 晚間回報 · 本機修行</text>
 
   <!-- Four houses row -->
   <g transform="translate(160, 370)">
@@ -102,7 +102,7 @@
         font-family="WenQuanYi Zen Hei, sans-serif"
         font-weight="500" font-size="22"
         text-anchor="middle"
-        fill="#6c638a">🤖 AI 導師 · ☁️ 雲端加密同步 · 🎯 階段式解鎖</text>
+        fill="#6c638a">🔒 純本機 · 📤 匯出匯入 · 🎯 階段式解鎖</text>
 
   <text x="600" y="610"
         font-family="DejaVu Serif, serif"
