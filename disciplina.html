@@ -3297,7 +3297,7 @@ THEMES.oriental = {
   onboard: {
     title: '四象拜師',
     lead: '歡迎入門 <b>Disciplina · 自律道典</b>。<br>修行不靠仙緣，靠每日不輟。<br>你的每一個誓言，都將被天地紀錄。',
-    sub: '四象不是分類，而是修行的四個面向。<br>你選擇修煉的，便決定你走向何方。',
+    sub: '四象對應人生四個面向：成就、關係、意義、心靜。<br>一個完整的人，四軸皆要修。',
   },
   parchment: {
     title: '自律拜師帖',
@@ -3305,34 +3305,34 @@ THEMES.oriental = {
     sign: '簽署於 靈山',
   },
   houses: {
-    azure:     { name:'青龍', emoji:'🐉', color:'#26a69a', glow:'rgba(38,166,154,0.5)', soft:'rgba(38,166,154,0.2)', aspect:'勇 · 行動之德' },
-    white:     { name:'白虎', emoji:'🐯', color:'#f5c518', glow:'rgba(245,197,24,0.5)', soft:'rgba(245,197,24,0.2)', aspect:'節 · 律己之德' },
-    vermilion: { name:'朱雀', emoji:'🔥', color:'#ff4d4d', glow:'rgba(255,77,77,0.5)',  soft:'rgba(255,77,77,0.2)',  aspect:'義 · 致用之德' },
-    black:     { name:'玄武', emoji:'🐢', color:'#7b6cf6', glow:'rgba(123,108,246,0.5)', soft:'rgba(123,108,246,0.2)', aspect:'智 · 思辨之德' },
+    azure:     { name:'青龍', emoji:'🐉', color:'#26a69a', glow:'rgba(38,166,154,0.5)', soft:'rgba(38,166,154,0.2)', aspect:'成就 · 精進之德' },
+    vermilion: { name:'朱雀', emoji:'🔥', color:'#ff4d4d', glow:'rgba(255,77,77,0.5)',  soft:'rgba(255,77,77,0.2)',  aspect:'關係 · 連結之德' },
+    white:     { name:'白虎', emoji:'🐯', color:'#f5c518', glow:'rgba(245,197,24,0.5)', soft:'rgba(245,197,24,0.2)', aspect:'意義 · 創造之德' },
+    black:     { name:'玄武', emoji:'🐢', color:'#7b6cf6', glow:'rgba(123,108,246,0.5)', soft:'rgba(123,108,246,0.2)', aspect:'心靜 · 內觀之德' },
   },
-  houseOrder: ['azure','white','vermilion','black'],
+  houseOrder: ['azure','vermilion','white','black'],
   unlockOrder: ['azure','vermilion','white','black'],
   defaultTasks: [
-    // 青龍 · 勇 — 行動之德
+    // 青龍 · 成就 — 精進之德（運動、學習、工作、財務）
     { name:'每日運動',    icon:'💪', pts:10, house:'azure' },
     { name:'清淨飲食',    icon:'🥗', pts:5,  house:'azure' },
-    { name:'離屏時段',    icon:'📵', pts:15, house:'azure' },
-    { name:'晨間書寫',    icon:'✍️', pts:10, house:'azure' },
-    // 白虎 · 節 — 律己之德
-    { name:'每日感恩',    icon:'🙏', pts:5,  house:'white' },
-    { name:'呼吸冥想',    icon:'🧘', pts:10, house:'white' },
-    { name:'覆盤觀心',    icon:'📖', pts:10, house:'white' },
-    { name:'家書一封',    icon:'💌', pts:5,  house:'white' },
-    // 朱雀 · 義 — 致用之德
-    { name:'AI 修練',     icon:'🤖', pts:15, house:'vermilion' },
-    { name:'財務籌畫',    icon:'💰', pts:10, house:'vermilion' },
-    { name:'深度工作',    icon:'🎯', pts:15, house:'vermilion' },
-    { name:'助人一事',    icon:'🤝', pts:5,  house:'vermilion' },
-    // 玄武 · 智 — 思辨之德
+    { name:'深度工作',    icon:'🎯', pts:15, house:'azure' },
+    { name:'財律一記',    icon:'💰', pts:10, house:'azure' },
+    // 朱雀 · 關係 — 連結之德（家人、朋友、同理、感恩）
+    { name:'家人連繫',    icon:'📞', pts:10, house:'vermilion' },
+    { name:'摯友問候',    icon:'💌', pts:5,  house:'vermilion' },
+    { name:'同理傾聽',    icon:'👂', pts:10, house:'vermilion' },
+    { name:'當面感謝',    icon:'🙏', pts:5,  house:'vermilion' },
+    // 白虎 · 意義 — 創造之德（寫作、創作、助人、立言）
+    { name:'寫作一篇',    icon:'📜', pts:15, house:'white' },
+    { name:'創作一物',    icon:'🎨', pts:15, house:'white' },
+    { name:'助人一事',    icon:'🤝', pts:10, house:'white' },
+    { name:'無私給予',    icon:'🎁', pts:5,  house:'white' },
+    // 玄武 · 心靜 — 內觀之德（冥想、閱讀、情緒、睡眠）
+    { name:'呼吸冥想',    icon:'🧘', pts:10, house:'black' },
     { name:'經典閱讀',    icon:'📚', pts:10, house:'black' },
-    { name:'寫作論述',    icon:'📜', pts:10, house:'black' },
-    { name:'自媒體耕耘',  icon:'🎨', pts:15, house:'black' },
-    { name:'商道思辨',    icon:'💡', pts:10, house:'black' },
+    { name:'情緒日記',    icon:'📖', pts:10, house:'black' },
+    { name:'早睡安眠',    icon:'🌙', pts:5,  house:'black' },
   ],
   titles: {
     azure: [
