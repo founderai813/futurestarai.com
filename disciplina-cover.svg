@@ -75,25 +75,25 @@
     <g>
       <circle cx="0" cy="0" r="60" fill="rgba(38,166,154,0.12)" stroke="#26a69a" stroke-width="2"/>
       <text x="0" y="14" font-family="Noto Color Emoji, sans-serif" font-size="56" text-anchor="middle">🐲</text>
-      <text x="0" y="105" font-family="WenQuanYi Zen Hei, sans-serif" font-weight="600" font-size="22" text-anchor="middle" fill="#26a69a">青龍 · 勇</text>
+      <text x="0" y="105" font-family="WenQuanYi Zen Hei, sans-serif" font-weight="600" font-size="22" text-anchor="middle" fill="#26a69a">青龍 · 成就</text>
     </g>
     <!-- 朱雀 -->
     <g transform="translate(290, 0)">
       <circle cx="0" cy="0" r="60" fill="rgba(255,77,77,0.12)" stroke="#ff4d4d" stroke-width="2"/>
       <text x="0" y="14" font-family="Noto Color Emoji, sans-serif" font-size="56" text-anchor="middle">🔥</text>
-      <text x="0" y="105" font-family="WenQuanYi Zen Hei, sans-serif" font-weight="600" font-size="22" text-anchor="middle" fill="#ff4d4d">朱雀 · 義</text>
+      <text x="0" y="105" font-family="WenQuanYi Zen Hei, sans-serif" font-weight="600" font-size="22" text-anchor="middle" fill="#ff4d4d">朱雀 · 關係</text>
     </g>
     <!-- 白虎 -->
     <g transform="translate(580, 0)">
       <circle cx="0" cy="0" r="60" fill="rgba(245,197,24,0.12)" stroke="#f5c518" stroke-width="2"/>
       <text x="0" y="14" font-family="Noto Color Emoji, sans-serif" font-size="56" text-anchor="middle">🐯</text>
-      <text x="0" y="105" font-family="WenQuanYi Zen Hei, sans-serif" font-weight="600" font-size="22" text-anchor="middle" fill="#f5c518">白虎 · 節</text>
+      <text x="0" y="105" font-family="WenQuanYi Zen Hei, sans-serif" font-weight="600" font-size="22" text-anchor="middle" fill="#f5c518">白虎 · 意義</text>
     </g>
     <!-- 玄武 -->
     <g transform="translate(870, 0)">
       <circle cx="0" cy="0" r="60" fill="rgba(123,108,246,0.12)" stroke="#7b6cf6" stroke-width="2"/>
       <text x="0" y="14" font-family="Noto Color Emoji, sans-serif" font-size="56" text-anchor="middle">🐢</text>
-      <text x="0" y="105" font-family="WenQuanYi Zen Hei, sans-serif" font-weight="600" font-size="22" text-anchor="middle" fill="#7b6cf6">玄武 · 智</text>
+      <text x="0" y="105" font-family="WenQuanYi Zen Hei, sans-serif" font-weight="600" font-size="22" text-anchor="middle" fill="#7b6cf6">玄武 · 心靜</text>
     </g>
   </g>
 
