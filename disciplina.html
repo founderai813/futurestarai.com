@@ -2546,13 +2546,19 @@ body::before{
 
     <div class="card">
       <div class="card-title">備份與還原</div>
-      <p class="small" style="margin-bottom:10px">localStorage 不跨裝置同步。定期匯出 JSON 以防資料遺失。</p>
+      <p class="small" style="margin-bottom:10px;line-height:1.7">
+        所有資料僅保存在本機（localStorage），不會上傳任何伺服器。<br>
+        想分析自己的修行狀態，匯出「AI 分析包」貼給 ChatGPT / Claude / Gemini 即可。
+      </p>
       <div class="form-row">
-        <button class="btn ghost" onclick="exportData()">⬇ 匯出備份</button>
-        <button class="btn ghost" onclick="document.getElementById('import-file').click()">⬆ 匯入備份</button>
+        <button class="btn" onclick="exportAiPack()" style="flex:1">🔮 匯出 AI 分析包</button>
+      </div>
+      <div class="form-row" style="margin-top:8px">
+        <button class="btn ghost" onclick="exportData()" style="flex:1">⬇ 匯出備份（JSON）</button>
+        <button class="btn ghost" onclick="document.getElementById('import-file').click()" style="flex:1">⬆ 匯入備份</button>
       </div>
       <input type="file" id="import-file" class="file-input" accept="application/json,.json" onchange="importData(event)">
-      <button class="btn ghost" onclick="exportMarkdown()" style="margin-top:8px">📝 匯出修煉日誌（Markdown）</button>
+      <button class="btn ghost" onclick="exportMarkdown()" style="margin-top:8px;width:100%">📝 匯出修煉日誌（Markdown）</button>
     </div>
 
     <div class="card">
@@ -6018,6 +6024,214 @@ function exportMarkdown(){
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast('Markdown 日誌已下載');
+}
+
+function exportAiPack(){
+  const notes = state.notes || {};
+  const decl = state.declarations || {};
+  const comp = state.completions || {};
+  const tasks = state.tasks || [];
+  const taskById = Object.fromEntries(tasks.map(t => [t.id, t]));
+  const theme = THEMES[state.theme] || THEMES[DEFAULT_THEME_ID] || THEMES.hogwarts;
+
+  const declDates = Object.keys(decl);
+  const compDates = Object.keys(comp);
+  const noteDatesAll = Object.keys(notes);
+  const allDates = [...new Set([...declDates, ...compDates, ...noteDatesAll])].sort();
+  if(allDates.length === 0){
+    toast('目前沒有可匯出的紀錄');
+    return;
+  }
+  const firstDate = allDates[0];
+  const lastDate = allDates[allDates.length - 1];
+
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 90);
+  const cutoffKey = dateKey(cutoff);
+  const recent = allDates.filter(d => d >= cutoffKey);
+
+  const houseStats = {};
+  for(const h of HOUSE_ORDER) houseStats[h] = { declared: 0, completed: 0 };
+  const taskCounts = {};
+  for(const d of recent){
+    const dDecl = decl[d] || [];
+    const dComp = comp[d] || {};
+    for(const id of dDecl){
+      if(!taskCounts[id]) taskCounts[id] = { declared: 0, completed: 0 };
+      taskCounts[id].declared++;
+      if(dComp[id]) taskCounts[id].completed++;
+      const t = taskById[id];
+      if(t && houseStats[t.house]){
+        houseStats[t.house].declared++;
+        if(dComp[id]) houseStats[t.house].completed++;
+      }
+    }
+  }
+
+  const taskList = Object.entries(taskCounts).map(([id, s]) => {
+    const t = taskById[id];
+    return {
+      name: t ? t.name : '（已刪除任務）',
+      icon: t ? (t.icon || '✨') : '✨',
+      declared: s.declared,
+      completed: s.completed,
+      skipped: s.declared - s.completed,
+      rate: s.declared > 0 ? s.completed / s.declared : 0,
+    };
+  });
+  const topDone = [...taskList].filter(t => t.completed > 0).sort((a, b) => b.completed - a.completed).slice(0, 8);
+  const topSkipped = [...taskList].filter(t => t.skipped > 0).sort((a, b) => b.skipped - a.skipped).slice(0, 8);
+
+  let streak = 0;
+  const cur = new Date();
+  const todayK = todayKey();
+  let scanning = true;
+  while(scanning){
+    const k = dateKey(cur);
+    const dDecl = decl[k] || [];
+    const dComp = comp[k] || {};
+    const hasAny = dDecl.length > 0 && dDecl.some(id => dComp[id]);
+    if(hasAny){ streak++; cur.setDate(cur.getDate() - 1); }
+    else if(k === todayK){ cur.setDate(cur.getDate() - 1); }
+    else scanning = false;
+  }
+  const totalPts = HOUSE_ORDER.reduce((sum, h) => sum + (state.housePoints[h] || 0), 0);
+
+  const noteItems = [];
+  for(const nd of noteDatesAll.slice().sort().reverse()){
+    const dNotes = notes[nd] || {};
+    for(const [id, txt] of Object.entries(dNotes)){
+      if(txt && txt.trim()){
+        const t = taskById[id];
+        noteItems.push({
+          date: nd,
+          name: t ? t.name : '（已刪除）',
+          icon: t ? (t.icon || '✨') : '✨',
+          text: txt.trim(),
+        });
+      }
+    }
+    if(noteItems.length >= 10) break;
+  }
+
+  const L = [];
+  L.push('# 🔮 Disciplina · AI 分析包');
+  L.push('');
+  L.push(`_匯出時間：${new Date().toISOString().slice(0, 16).replace('T', ' ')}_`);
+  L.push('');
+  L.push('## 📣 給 AI 的分析請求（請整段複製貼上給 ChatGPT / Claude / Gemini）');
+  L.push('');
+  L.push('> 以下是我在自律 App「Disciplina」裡的修行紀錄。請根據這些資料，從一位嚴格但溫暖的人生教練角度，幫我分析：');
+  L.push('> ');
+  L.push('> 1. **強項軸**：我在哪一個學院表現最穩定？為什麼？');
+  L.push('> 2. **弱項軸**：哪一個最容易斷線？從我最常跳過的任務裡，推測是什麼原因（體力？時間？動機？）？');
+  L.push('> 3. **瓶頸**：讀我最近的修煉筆記，找出我目前卡住的地方（情緒、模式、藉口）。');
+  L.push('> 4. **下一步**：給我下一週三個「可以今晚就開始做」的具體小動作（不是口號、要能打勾那種）。');
+  L.push('> ');
+  L.push('> 風格：繁體中文、直說、不堆砌。先給診斷，再給建議。');
+  L.push('');
+  L.push('---');
+  L.push('');
+  L.push('## 🧾 基本資訊');
+  L.push('');
+  L.push(`- 開始修行：${firstDate}`);
+  L.push(`- 最近紀錄：${lastDate}`);
+  L.push(`- 有紀錄天數：${allDates.length}`);
+  L.push(`- 目前連續天數：${streak}`);
+  L.push(`- 累積總積分：${totalPts}`);
+  L.push(`- 主題：${theme.name || state.theme}`);
+  L.push(`- 現有任務數：${tasks.length}`);
+  L.push('');
+
+  L.push('## 🏛 四院完成率（最近 90 天）');
+  L.push('');
+  L.push('| 學院 | 宣告次數 | 完成次數 | 完成率 | 累積積分 |');
+  L.push('| --- | --- | --- | --- | --- |');
+  for(const h of HOUSE_ORDER){
+    const s = houseStats[h];
+    const rate = s.declared > 0 ? Math.round(s.completed / s.declared * 100) : 0;
+    const info = HOUSES[h] || {};
+    L.push(`| ${info.emoji || ''} ${info.name || h} | ${s.declared} | ${s.completed} | ${rate}% | ${state.housePoints[h] || 0} |`);
+  }
+  L.push('');
+
+  if(topDone.length){
+    L.push('## ✅ 最常完成的任務（最近 90 天）');
+    L.push('');
+    L.push('| 任務 | 完成 / 宣告 | 完成率 |');
+    L.push('| --- | --- | --- |');
+    for(const t of topDone){
+      const rate = Math.round(t.rate * 100);
+      L.push(`| ${t.icon} ${t.name} | ${t.completed} / ${t.declared} | ${rate}% |`);
+    }
+    L.push('');
+  }
+
+  if(topSkipped.length){
+    L.push('## ⚠️ 最常跳過的任務（最近 90 天）');
+    L.push('');
+    L.push('| 任務 | 宣告 | 完成 | 跳過次數 |');
+    L.push('| --- | --- | --- | --- |');
+    for(const t of topSkipped){
+      L.push(`| ${t.icon} ${t.name} | ${t.declared} | ${t.completed} | ${t.skipped} |`);
+    }
+    L.push('');
+  }
+
+  const goals = state.goals || [];
+  if(goals.length){
+    L.push('## 🎯 本月目標進度');
+    L.push('');
+    for(const g of goals){
+      let line;
+      if(g.kind === 'task'){
+        const t = taskById[g.ref];
+        const nm = t ? `${t.icon || '✨'} ${t.name}` : '（已刪除任務）';
+        const month = g.month || todayK.slice(0, 7);
+        let done = 0;
+        for(const dk of Object.keys(comp)){
+          if(dk.startsWith(month) && comp[dk][g.ref]) done++;
+        }
+        line = `${nm} — ${done} / ${g.target}`;
+      } else if(g.kind === 'house'){
+        const info = HOUSES[g.ref] || {};
+        const nm = `${info.emoji || ''} ${info.name || g.ref}`;
+        line = `${nm} — 積分目標 ${g.target}`;
+      } else {
+        line = `${g.name || '(無名目標)'} — ${g.target || ''}`;
+      }
+      L.push(`- ${line}${g.name && g.kind !== 'house' ? `（${g.name}）` : ''}`);
+    }
+    L.push('');
+  }
+
+  if(noteItems.length){
+    L.push('## 📝 最近的修煉筆記');
+    L.push('');
+    for(const n of noteItems){
+      L.push(`### ${n.date} · ${n.icon} ${n.name}`);
+      L.push('');
+      L.push(n.text.split('\n').map(l => '> ' + l).join('\n'));
+      L.push('');
+    }
+  }
+
+  L.push('---');
+  L.push('');
+  L.push('_這份檔案由 Disciplina 自律魔典產生 · 所有資料僅保存在本機 · 由你本人送出_');
+  L.push('');
+
+  const md = L.join('\n');
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `disciplina-ai-pack-${todayKey()}.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('AI 分析包已下載');
 }
 
 function importData(ev){
